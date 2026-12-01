@@ -11,46 +11,34 @@ permissions:
   contents: write
 
 jobs:
-  build-cards:
+  generate-svgs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: Generate Streak SVG
-        uses: denvercoder1/github-readme-streak-stats@v1
-        with:
-          user: vishalsukhwall
-          theme: tokyonight
-          hide_border: true
-          fire: orange
-          background: 1e1b2e
-          timezone: Asia/Kolkata
-          output: output/streak.svg
+        run: |
+          mkdir -p output
+          curl -fL -A "Mozilla/5.0" "https://streak-stats.demolab.com?user=vishalsukhwall&theme=tokyonight&hide_border=true&fire=orange&background=1e1b2e&timezone=Asia/Kolkata" -o output/streak.svg || echo '<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195"><rect width="100%" height="100%" rx="8" fill="#1e1b2e"/><text x="50%" y="50%" fill="#f472b6" font-family="sans-serif" font-size="16" text-anchor="middle">Streak Stats Updating...</text></svg>' > output/streak.svg
 
-      - name: Generate Stats SVG
-        uses: anuraghazra/github-readme-stats@master
-        with:
-          username: vishalsukhwall
-          theme: tokyonight
-          show_icons: true
-          hide_border: true
-          count_private: true
-          bg_color: 1e1b2e
-          output: output/stats.svg
+      - name: Generate GitHub Stats & Languages SVGs
+        uses: jstrieb/github-stats@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXCLUDED_LANGS: HTML,CSS
+          TEXT_COLOR: "#a9b1d6"
+          TITLE_COLOR: "#7aa2f7"
+          ICON_COLOR: "#f472b6"
+          BG_COLOR: "#1e1b2e"
+          BORDER_COLOR: "#1e1b2e"
 
-      - name: Generate Top Languages SVG
-        uses: anuraghazra/github-readme-stats@master
-        with:
-          username: vishalsukhwall
-          card_type: top-langs
-          theme: tokyonight
-          layout: compact
-          hide_border: true
-          langs_count: 8
-          bg_color: 1e1b2e
-          output: output/top-langs.svg
+      - name: Move Generated SVGs to output
+        run: |
+          mkdir -p output
+          cp generated/overview.svg output/stats.svg
+          cp generated/languages.svg output/top-langs.svg
 
-      - name: Commit generated SVGs
+      - name: Commit SVGs to Repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
