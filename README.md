@@ -34,7 +34,7 @@
   <tr>
     <td align="center" width="20%"><b>98.5%</b><br/><sub style="color: #94a3b8;">Model Inference Accuracy</sub></td>
     <td align="center" width="20%"><b>50K+</b><br/><sub style="color: #94a3b8;">Datasets & Records Processed</sub></td>
-    <td align="center" width="20%"><b>< 120ms</b><br/><sub style="color: #94a3b8;">Full-Stack API Latency</sub></td>
+    <td align="center" width="20%"><b>&lt; 120ms</b><br/><sub style="color: #94a3b8;">Full-Stack API Latency</sub></td>
     <td align="center" width="20%"><b>99.9%</b><br/><sub style="color: #94a3b8;">Pipeline Reliability</sub></td>
     <td align="center" width="20%"><b>Production</b><br/><sub style="color: #94a3b8;">Ready Architecture</sub></td>
   </tr>
@@ -83,6 +83,7 @@
 
 ### 💻 Production-Ready Highlights
 
+- **🛡️ [SpendGuard AI](https://github.com/vishalsukhwall/SmartExpense-Approval)** — Enterprise expense governance and fraud detection platform built with Next.js 16, TypeScript, MongoDB Atlas, Groq Vision OCR, and SHA-256 duplicate receipt verification.
 - **🤖 AI Career Mentor App** — Intelligent career guidance dashboard built with Streamlit and integrated Hugging Face models.
 - **📊 House Price Prediction & SMS Spam Pipeline** — End-to-end data pipelines leveraging Scikit-learn, Naive Bayes, Linear Regression, and Flask APIs.
 - **🌐 Full-Stack Ecosystem (AARAMBHH & Wealthynames)** — Modern reactive interfaces built with React, TypeScript, and MongoDB, fully deployed on Vercel.
@@ -92,14 +93,14 @@
 ### 📈 GitHub Analytics & Ecosystem
 
 <div align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com?user=vishalsukhwall&theme=tokyonight&hide_border=true&fire=orange&background=1e1b2e&timezone=Asia/Kolkata&v=109" alt="GitHub Streak" />
+  <img src="https://github-readme-streak-stats.herokuapp.com?user=vishalsukhwall&theme=tokyonight&hide_border=true&fire=orange&background=1e1b2e&timezone=Asia/Kolkata&v=110" alt="GitHub Streak" />
 </div>
 
 <br/>
 
 <div align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=vishalsukhwall&theme=tokyonight&show_icons=true&hide_border=true&count_private=true&bg_color=1e1b2e&v=109" width="48%" alt="GitHub Stats" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=vishalsukhwall&theme=tokyonight&layout=compact&hide_border=true&langs_count=8&bg_color=1e1b2e&v=109" width="48%" alt="Top Languages" />
+  <img src="https://github-readme-stats.vercel.app/api?username=vishalsukhwall&theme=tokyonight&show_icons=true&hide_border=true&count_private=true&bg_color=1e1b2e&v=110" width="48%" alt="GitHub Stats" />
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=vishalsukhwall&theme=tokyonight&layout=compact&hide_border=true&langs_count=8&bg_color=1e1b2e&v=110" width="48%" alt="Top Languages" />
 </div>
 
 <br/>
