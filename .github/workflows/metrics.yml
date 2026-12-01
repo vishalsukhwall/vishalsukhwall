@@ -1,4 +1,4 @@
-name: Generate GitHub Stats & Streak SVGs
+name: Generate Dark Stats & Streak SVGs
 
 on:
   schedule:
@@ -11,32 +11,49 @@ permissions:
   contents: write
 
 jobs:
-  generate-cards:
+  build-cards:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate Streak Stats SVG
-        run: |
-          mkdir -p output
-          curl -fsSL "https://streak-stats.demolab.com?user=vishalsukhwall&theme=tokyonight&hide_border=true&fire=orange&background=1e1b2e&timezone=Asia/Kolkata" -o output/streak.svg || true
-
-      - name: Generate GitHub Metrics SVG
-        uses: lowlighter/metrics@latest
+      - name: Generate Streak SVG
+        uses: denvercoder1/github-readme-streak-stats@v1
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
           user: vishalsukhwall
-          template: classic
-          base: header, activity, community, repositories, metadata
-          config_timezone: Asia/Kolkata
-          plugin_languages: yes
-          plugin_languages_limit: 8
-          filename: output/github-metrics.svg
+          theme: tokyonight
+          hide_border: true
+          fire: orange
+          background: 1e1b2e
+          timezone: Asia/Kolkata
+          output: output/streak.svg
+
+      - name: Generate Stats SVG
+        uses: anuraghazra/github-readme-stats@master
+        with:
+          username: vishalsukhwall
+          theme: tokyonight
+          show_icons: true
+          hide_border: true
+          count_private: true
+          bg_color: 1e1b2e
+          output: output/stats.svg
+
+      - name: Generate Top Languages SVG
+        uses: anuraghazra/github-readme-stats@master
+        with:
+          username: vishalsukhwall
+          card_type: top-langs
+          theme: tokyonight
+          layout: compact
+          hide_border: true
+          langs_count: 8
+          bg_color: 1e1b2e
+          output: output/top-langs.svg
 
       - name: Commit generated SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add output/
-          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update profile stats SVGs"
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update dark stats & streak SVGs"
           git push
