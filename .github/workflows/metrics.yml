@@ -16,27 +16,166 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate Streak SVG
-        run: |
-          mkdir -p output
-          curl -fL -A "Mozilla/5.0" "https://streak-stats.demolab.com?user=vishalsukhwall&theme=tokyonight&hide_border=true&fire=orange&background=1e1b2e&timezone=Asia/Kolkata" -o output/streak.svg || echo '<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195"><rect width="100%" height="100%" rx="8" fill="#1e1b2e"/><text x="50%" y="50%" fill="#f472b6" font-family="sans-serif" font-size="16" text-anchor="middle">Streak Stats Updating...</text></svg>' > output/streak.svg
-
-      - name: Generate GitHub Stats & Languages SVGs
-        uses: jstrieb/github-stats@master
+      - name: Generate Dark Theme SVGs via GitHub GraphQL API
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EXCLUDED_LANGS: HTML,CSS
-          TEXT_COLOR: "#a9b1d6"
-          TITLE_COLOR: "#7aa2f7"
-          ICON_COLOR: "#f472b6"
-          BG_COLOR: "#1e1b2e"
-          BORDER_COLOR: "#1e1b2e"
-
-      - name: Move Generated SVGs to output
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p output
-          cp generated/overview.svg output/stats.svg
-          cp generated/languages.svg output/top-langs.svg
+          python3 - << 'EOF'
+          import os, json, urllib.request
+          from datetime import datetime, timedelta
+
+          token = os.environ["GH_TOKEN"]
+          user = "vishalsukhwall"
+          headers = {"Authorization": f"bearer {token}", "Content-Type": "application/json"}
+
+          query = """
+          query($login: String!) {
+            user(login: $login) {
+              contributionsCollection {
+                totalCommitContributions
+                restrictedContributionsCount
+                contributionCalendar {
+                  totalContributions
+                  weeks {
+                    contributionDays {
+                      date
+                      contributionCount
+                    }
+                  }
+                }
+              }
+              repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
+                nodes {
+                  stargazerCount
+                  languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
+                    edges {
+                      size
+                      node { name color }
+                    }
+                  }
+                }
+              }
+              pullRequests { totalCount }
+              issues { totalCount }
+            }
+          }
+          """
+
+          req = urllib.request.Request(
+            "https://api.github.com/graphql",
+            data=json.dumps({"query": query, "variables": {"login": user}}).encode(),
+            headers=headers
+          )
+          data = json.loads(urllib.request.urlopen(req).read().decode())["data"]["user"]
+
+          cal = data["contributionsCollection"]["contributionCalendar"]
+          total_contrib = cal["totalContributions"]
+          days = [d for w in cal["weeks"] for d in w["contributionDays"]]
+          days.sort(key=lambda x: x["date"])
+
+          # Calculate streaks
+          longest = 0
+          cur = 0
+          for d in days:
+            if d["contributionCount"] > 0:
+              cur += 1
+              longest = max(longest, cur)
+            else:
+              cur = 0
+
+          today_str = (datetime.utcnow() + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
+          active_days = [d for d in days if d["date"] <= today_str]
+          current_streak = 0
+          for d in reversed(active_days):
+            if d["contributionCount"] > 0:
+              current_streak += 1
+            elif d["date"] == today_str:
+              continue
+            else:
+              break
+
+          # 1. Streak SVG
+          streak_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195">
+            <rect width="495" height="195" rx="10" fill="#1e1b2e"/>
+            <line x1="165" y1="30" x2="165" y2="165" stroke="#2f2b44" stroke-width="1.5"/>
+            <line x1="330" y1="30" x2="330" y2="165" stroke="#2f2b44" stroke-width="1.5"/>
+            <text x="82.5" y="85" fill="#7aa2f7" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">{total_contrib}</text>
+            <text x="82.5" y="115" fill="#a9b1d6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Total Contributions</text>
+            <text x="82.5" y="138" fill="#565f89" font-family="Segoe UI, Ubuntu, sans-serif" font-size="11" text-anchor="middle">Past 12 Months</text>
+            <circle cx="247.5" cy="76" r="34" fill="none" stroke="#ff9e64" stroke-width="4"/>
+            <text x="247.5" y="85" fill="#ff9e64" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">{current_streak}</text>
+            <text x="247.5" y="132" fill="#f472b6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Current Streak</text>
+            <text x="247.5" y="152" fill="#565f89" font-family="Segoe UI, Ubuntu, sans-serif" font-size="11" text-anchor="middle">Active Days</text>
+            <text x="412.5" y="85" fill="#7aa2f7" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">{longest}</text>
+            <text x="412.5" y="115" fill="#a9b1d6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Longest Streak</text>
+            <text x="412.5" y="138" fill="#565f89" font-family="Segoe UI, Ubuntu, sans-serif" font-size="11" text-anchor="middle">Best Run (Days)</text>
+          </svg>"""
+          open("output/streak.svg", "w").write(streak_svg)
+
+          # 2. Stats SVG
+          repos = data["repositories"]["nodes"]
+          stars = sum(r["stargazerCount"] for r in repos)
+          commits = data["contributionsCollection"]["totalCommitContributions"] + data["contributionsCollection"]["restrictedContributionsCount"]
+          prs = data["pullRequests"]["totalCount"]
+          issues = data["issues"]["totalCount"]
+
+          stats_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195">
+            <rect width="495" height="195" rx="10" fill="#1e1b2e"/>
+            <text x="25" y="36" fill="#7aa2f7" font-family="Segoe UI, Ubuntu, sans-serif" font-size="18" font-weight="700">Vishal's GitHub Stats</text>
+            <text x="25" y="72" fill="#a9b1d6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="600">Total Stars Earned:</text>
+            <text x="260" y="72" fill="#f472b6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="700">{stars}</text>
+            <text x="25" y="100" fill="#a9b1d6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="600">Total Commits (Year):</text>
+            <text x="260" y="100" fill="#f472b6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="700">{commits}</text>
+            <text x="25" y="128" fill="#a9b1d6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="600">Total PRs:</text>
+            <text x="260" y="128" fill="#f472b6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="700">{prs}</text>
+            <text x="25" y="156" fill="#a9b1d6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="600">Total Issues:</text>
+            <text x="260" y="156" fill="#f472b6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="700">{issues}</text>
+            <text x="25" y="180" fill="#a9b1d6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="600">Repositories Owned:</text>
+            <text x="260" y="180" fill="#f472b6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="700">{len(repos)}</text>
+            <circle cx="410" cy="105" r="44" fill="none" stroke="#2f2b44" stroke-width="7"/>
+            <circle cx="410" cy="105" r="44" fill="none" stroke="#7aa2f7" stroke-width="7" stroke-dasharray="220 276" stroke-linecap="round"/>
+            <text x="410" y="114" fill="#7aa2f7" font-family="Segoe UI, Ubuntu, sans-serif" font-size="26" font-weight="700" text-anchor="middle">A+</text>
+          </svg>"""
+          open("output/stats.svg", "w").write(stats_svg)
+
+          # 3. Top Languages SVG
+          lang_totals = {}
+          lang_colors = {}
+          for r in repos:
+            for edge in r["languages"]["edges"]:
+              name = edge["node"]["name"]
+              lang_totals[name] = lang_totals.get(name, 0) + edge["size"]
+              lang_colors[name] = edge["node"]["color"] or "#7aa2f7"
+
+          sorted_langs = sorted(lang_totals.items(), key=lambda x: x[1], reverse=True)[:6]
+          total_bytes = sum(v for _, v in sorted_langs) or 1
+
+          bar_x = 25
+          bar_w = 445
+          bars = ""
+          legend = ""
+          for idx, (name, size) in enumerate(sorted_langs):
+            pct = (size / total_bytes) * 100
+            w = (size / total_bytes) * bar_w
+            color = lang_colors[name]
+            bars += f'<rect x="{bar_x:.1f}" y="58" width="{w:.1f}" height="10" fill="{color}"/>'
+            bar_x += w
+            col = idx % 2
+            row = idx // 2
+            lx = 25 + col * 225
+            ly = 96 + row * 30
+            legend += f'<circle cx="{lx + 6}" cy="{ly - 4}" r="5" fill="{color}"/><text x="{lx + 18}" y="{ly}" fill="#a9b1d6" font-family="Segoe UI, Ubuntu, sans-serif" font-size="13">{name} {pct:.1f}%</text>'
+
+          langs_svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195">
+            <rect width="495" height="195" rx="10" fill="#1e1b2e"/>
+            <text x="25" y="36" fill="#7aa2f7" font-family="Segoe UI, Ubuntu, sans-serif" font-size="18" font-weight="700">Most Used Languages</text>
+            <rect x="25" y="58" width="445" height="10" rx="5" fill="#2f2b44"/>
+            {bars}
+            {legend}
+          </svg>"""
+          open("output/top-langs.svg", "w").write(langs_svg)
+          EOF
 
       - name: Commit SVGs to Repo
         run: |
