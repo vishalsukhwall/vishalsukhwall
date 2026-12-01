@@ -99,7 +99,8 @@
 <br/>
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/vishalsukhwall/vishalsukhwall/main/output/github-metrics.svg" width="85%" alt="GitHub Metrics" />
+  <img src="https://raw.githubusercontent.com/vishalsukhwall/vishalsukhwall/main/output/stats.svg" width="48%" alt="GitHub Stats" />
+  <img src="https://raw.githubusercontent.com/vishalsukhwall/vishalsukhwall/main/output/top-langs.svg" width="48%" alt="Top Languages" />
 </div>
 
 <br/>
