@@ -93,14 +93,13 @@
 ### 📈 GitHub Analytics & Ecosystem
 
 <div align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com?user=vishalsukhwall&theme=tokyonight&hide_border=true&fire=orange&background=1e1b2e&timezone=Asia/Kolkata&v=110" alt="GitHub Streak" />
+  <img src="https://raw.githubusercontent.com/vishalsukhwall/vishalsukhwall/main/output/streak.svg" alt="GitHub Streak" />
 </div>
 
 <br/>
 
 <div align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=vishalsukhwall&theme=tokyonight&show_icons=true&hide_border=true&count_private=true&bg_color=1e1b2e&v=110" width="48%" alt="GitHub Stats" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=vishalsukhwall&theme=tokyonight&layout=compact&hide_border=true&langs_count=8&bg_color=1e1b2e&v=110" width="48%" alt="Top Languages" />
+  <img src="https://raw.githubusercontent.com/vishalsukhwall/vishalsukhwall/main/output/github-metrics.svg" width="85%" alt="GitHub Metrics" />
 </div>
 
 <br/>
