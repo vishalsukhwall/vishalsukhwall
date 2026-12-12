@@ -3,7 +3,6 @@
   <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=30,10,20,40&height=180&section=header&text=VISHAL%20SUKHWAL&fontSize=40&fontColor=ffffff&fontAlignY=38&desc=AI%2FML%20ENGINEER%20%7C%20DATA%20SCIENCE%20ANALYST%20%7C%20FULL-STACK&descSize=13&descAlignY=60&descColor=f472b6" width="100%" alt="Header" />
   <br/>
 
-
   <p align="center">
     <img src="https://readme-typing-svg.herokuapp.com?font=Fira+Code&weight=600&size=17&duration=3000&pause=1000&color=f472b6&center=true&vCenter=true&width=550&lines=Building+Scalable+ML+Pipelines;Extracting+Insights+via+Data+Science;Deploying+Full-Stack+AI+Applications;" />
   </p>
@@ -94,7 +93,7 @@
 ### 📈 GitHub Analytics & Ecosystem
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/vishalsukhwall/vishalsukhwall/main/output/streak.svg" alt="GitHub Streak" />
+  <img src="https://streak-stats.demolab.com?user=vishalsukhwall&theme=radical&hide_border=true" alt="GitHub Streak" />
 </div>
 
 <br/>
