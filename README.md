@@ -24,9 +24,7 @@
 - 🎯 **Domain Expertise:** AI/ML Engineering, Data Science Analytics, and Full-Stack Systems Development.
 - 🎓 **Education:** Master of Computer Applications (MCA) — GITS, Udaipur.
 - 💡 **Core Competency:** Architecting end-to-end machine learning pipelines, building high-performance data analytics dashboards, and scaling production-grade web applications.
-
 ---
-
 ### 🚀 Core Engineering Metrics
 
 <table align="center" width="100%">
