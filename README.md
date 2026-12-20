@@ -101,8 +101,6 @@
 </div>
 
 <br/>
-
-<!-- Snake Animation -->
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/vishalsukhwall/vishalsukhwall/output/github-contribution-grid-snake-dark.svg">
